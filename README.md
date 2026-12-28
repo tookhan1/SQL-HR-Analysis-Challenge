@@ -1,4 +1,4 @@
-# HR Churn Analysis: Who Leaves, and When?
+# HR Churn Analysis: What Drives High-Performing Employees to Quit?
 
 A SQL analysis of **14,999 employee records** from an HR analytics challenge. The question from HR was: *what drives high-performing employees to quit?*
 
@@ -9,7 +9,20 @@ A SQL analysis of **14,999 employee records** from an HR analytics challenge. Th
 - **The risk is highest in years 4 to 6.** 40.7% of the employees in that band left, compared with 16.9% of those with three years or less. Nobody with seven or more years left.
 - **People at both ends of the evaluation scale leave most.** 30.3% of top-rated employees and 37.6% of the lowest-rated left, compared with 16.1% of those in the middle.
 
-These queries show **who** leaves and **when**. They don't show **why**. None of them test pay, promotions, working hours or job satisfaction.
+**My conclusion: the most likely cause is a lack of promotions.** Good employees wait for a next step, and leave when it doesn't come.
+
+## Why I think promotions are to blame
+
+The numbers above show who leaves and when. This is what I take from them.
+
+- **People leave when they would expect to move up.** Churn is low in the early years, jumps to 34.8% in year 4 and peaks at 56.6% in year 5. By then, someone has learned the job and is ready for the next one.
+- **Strong employees leave almost twice as often as average ones.** 30.3% of top-rated staff left, against 16.1% of those in the middle. They have the most to gain from a promotion, and the best chance of finding one somewhere else.
+- **Those who get past year 6 stay.** Nobody with seven or more years left. My read is that they found their place, through a promotion or a role they were happy to keep.
+- **Early leavers may see it coming.** Almost half of everyone who left did so within three years. If they don't see anyone above them moving up, they have little reason to wait.
+
+**What else could be behind it:** pay that doesn't grow with experience, too much work landing on the best people, or little recognition. Low-rated employees also leave often (37.6%), and that is more likely a poor fit than a missed promotion.
+
+**How sure I am:** this is my interpretation of the pattern. The queries here don't include promotion records, so that is the first thing I would check with HR.
 
 ## Churn by tenure, all employees
 
@@ -62,9 +75,11 @@ In the broad group, 6.2% of employees who had a work accident left, compared wit
 
 ## What I would recommend
 
-1. **Look at two moments, not one.** Check in with new hires during their first three years, and again before year 4, when the rate more than doubles.
-2. **Treat top-rated leavers as their own problem.** Nearly half of everyone who left had a great evaluation.
-3. **Find the cause before choosing a fix.** Test pay, promotion history, hours and satisfaction, and compare them with exit interviews, before spending on raises or career programs.
+1. **Talk openly about promotions.** Be honest when openings are limited, and tell people their work is valued. Start in year 3, before the jump in years 4 and 5.
+2. **Reward people in other ways.** Offer more responsibility, special projects or more visibility when there is no promotion to give.
+3. **Invest in careers.** Training and mentoring show people they have a future at the company.
+4. **Plan who comes next.** Spot future leaders early, and give each one a development plan.
+5. **Ask and listen.** Check in with new hires during their first three years, and again before year 4. Use exit interviews to test whether promotions really are the reason.
 
 ## SQL used
 

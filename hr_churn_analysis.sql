@@ -1,5 +1,5 @@
 -- ============================================================================
--- HR Churn Analysis: Who Leaves, and When?
+-- HR Churn Analysis: What Drives High-Performing Employees to Quit?
 -- ============================================================================
 -- The HR department reached out to understand what drives high-performing
 -- employees to quit, providing an internal dataset of thousands of past
@@ -190,11 +190,16 @@ GROUP BY 1, 2;
 --    left in Years 4 to 6, where the churn rate is highest.
 -- 2. Top-rated and lowest-rated employees both leave more often than those in
 --    the middle.
--- 3. These queries show who leaves and when, not why. None of them test pay,
---    promotions, hours or satisfaction.
+-- 3. Main driver, in my view: a lack of promotions. Churn jumps in Years 4 and
+--    5, when people expect to move up. Top-rated employees leave almost twice as
+--    often as those in the middle, and nobody leaves after Year 6.
+--    This is an interpretation. The queries do not include promotion records, so
+--    that is the first thing to check with HR.
 --
 -- Recommendations:
--- 1. Check in during the first three years, and again before Year 4.
--- 2. Look at top-rated leavers separately. They are 48.8% of everyone who left.
--- 3. Test pay, promotion history, hours and satisfaction, and compare them with
---    exit interviews, before choosing a retention program.
+-- 1. Improve communication: be open about promotion openings from Year 3.
+-- 2. Alternative rewards: more responsibility, special projects, visibility.
+-- 3. Career development: training and mentoring.
+-- 4. Succession planning: spot future leaders early and develop them.
+-- 5. Feedback: check in during the first three years and before Year 4, and use
+--    exit interviews to test whether promotions are the reason.
