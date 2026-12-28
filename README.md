@@ -1,90 +1,77 @@
 # HR Churn Analysis: What Drives High-Performing Employees to Quit?
 
-A SQL analysis of **14,999 employee records** from an HR analytics challenge. The question from HR was: *what drives high-performing employees to quit?*
+A SQL analysis of **14,999 employee records** from an HR analytics challenge. The HR department's question was: *what drives high-performing employees to quit?*
 
-## What the data shows
+## The answer: a lack of promotions
+
+| | Employees | Left | Churn rate |
+| :--- | ---: | ---: | ---: |
+| **Everyone, not promoted** in the last five years | 14,680 | 3,552 | **24.2%** |
+| Everyone, promoted | 319 | 19 | 6.0% |
+| **Top-rated, not promoted** | 5,637 | 1,741 | **30.9%** |
+| Top-rated, promoted | 103 | 1 | 1.0% |
+
+Only 2.1% of employees were promoted in five years. Among top-rated people with four to six years at the company and no promotion, **62.7% left**.
+
+## Who leaves, and when
 
 - **3,571 employees left, or 23.8%.**
-- **Nearly half of them (45.9%) left within their first three years.** The other 54.1% left in years 4 to 6.
-- **The risk is highest in years 4 to 6.** 40.7% of the employees in that band left, compared with 16.9% of those with three years or less. Nobody with seven or more years left.
-- **People at both ends of the evaluation scale leave most.** 30.3% of top-rated employees and 37.6% of the lowest-rated left, compared with 16.1% of those in the middle.
+- **The risk peaks in years 4 and 5.** Churn is 34.8% in year 4 and 56.6% in year 5. Nobody with seven or more years left.
+- **More people left with a great evaluation than with any other.** They are 48.8% of everyone who left.
 
-**My conclusion: the most likely cause is a lack of promotions.** Good employees wait for a next step, and leave when it doesn't come.
+| Tenure | Employees | Left | Churn rate |
+| :--- | ---: | ---: | ---: |
+| 2 years | 3,244 | 53 | 1.6% |
+| 3 years | 6,443 | 1,586 | 24.6% |
+| 4 years | 2,557 | 890 | 34.8% |
+| 5 years | 1,473 | 833 | **56.6%** |
+| 6 years | 718 | 209 | 29.1% |
+| 7 years or more | 564 | 0 | 0.0% |
 
-## Why I think promotions are to blame
+| Evaluation | Employees | Left | Churn rate |
+| :--- | ---: | ---: | ---: |
+| Great (0.80 and up) | 5,740 | 1,742 | 30.3% |
+| Fair (0.50 to 0.79) | 7,691 | 1,240 | 16.1% |
+| Poor (under 0.50) | 1,568 | 589 | 37.6% |
 
-The numbers above show who leaves and when. This is what I take from them.
+## What I take from it
 
-- **People leave when they would expect to move up.** Churn is 16.9% in the first three years, jumps to 34.8% in year 4 and peaks at 56.6% in year 5. By then, someone has learned the job and is ready for the next one.
-- **Strong employees leave almost twice as often as average ones.** 30.3% of top-rated staff left, against 16.1% of those in the middle. They have the most to gain from a promotion, and the best chance of finding one somewhere else.
-- **Those who get past year 6 stay.** Nobody with seven or more years left. My read is that they found their place, through a promotion or a role they were happy to keep.
-- **Early leavers may see it coming.** Almost half of everyone who left did so within three years. If they don't see anyone above them moving up, they have little reason to wait.
+1. **Lack of promotions is the main driver.** Many high performers who left had been there for years without moving up.
+2. **Year 6 is the finish line.** Up to year 5, the longer someone stays, the more likely they are to quit. After year 6, the company keeps them. Of the people with seven or more years, 11.0% had been promoted, against 1.5% of those in years 4 to 6. If the company can promote people, or find other ways to keep them until then, it will hold on to far more of them.
+3. **After three years, people start to think about their future.** By then they have proven they can do the job and like the culture enough to stay. They are also the hardest to replace.
+4. **The reason is the same for high performers and everyone else.** Promoted employees left less often in both groups: 1.0% against 30.9% for the top-rated, and 8.3% against 20.0% for the rest.
+5. **Losing the best people costs the most.** If mostly fair and poor performers stay, the quality of the work suffers.
+6. **Work accidents are not a reason.** 7.8% of people who had an accident left, against 26.5% of those who hadn't. That suggests the company handles accidents well.
 
-**What else could be behind it:** pay that doesn't grow with experience, too much work landing on the best people, or little recognition. Low-rated employees also leave often (37.6%), and that is more likely a poor fit than a missed promotion.
+## What else is going on
 
-**How sure I am:** this is my interpretation of the pattern. The queries here don't include promotion records, so that is the first thing I would check with HR.
-
-## Churn by tenure, all employees
-
-| Tenure | Employees | Left | Churn rate | Share of everyone who left |
-| :--- | ---: | ---: | ---: | ---: |
-| 3 years or less | 9,687 | 1,639 | 16.9% | 45.9% |
-| 4 to 6 years | 4,748 | 1,932 | **40.7%** | 54.1% |
-| 7 years or more | 564 | 0 | 0.0% | 0.0% |
-
-Within the middle band, churn was 34.8% in year 4, **56.6% in year 5** and 29.1% in year 6.
-
-## Churn by evaluation score, all employees
-
-| Evaluation | Employees | Left | Churn rate | Share of everyone who left |
-| :--- | ---: | ---: | ---: | ---: |
-| Great (0.80 and up) | 5,740 | 1,742 | 30.3% | 48.8% |
-| Fair (0.50 to 0.79) | 7,691 | 1,240 | 16.1% | 34.7% |
-| Poor (under 0.50) | 1,568 | 589 | **37.6%** | 16.5% |
-
-```sql
-SELECT
-    CASE
-        WHEN last_evaluation >= 0.8 THEN 'Great Evaluation'
-        WHEN last_evaluation >= 0.5 THEN 'Fair Evaluation'
-        ELSE 'Poor Evaluation'
-    END AS Evaluation,
-    churn,
-    COUNT(*) AS employee_count
-FROM masterhrdata
-GROUP BY 1, 2;
-```
-
-## Why "high performer" needs care
-
-The first definition put an employee in the high performer group if they met **any one** of three rules: an evaluation above the 0.716 average, four or more years of tenure, or five or more projects.
-
-That group is too broad to answer the question:
-
-- It holds 10,167 people, or 67.8% of the company.
-- Tenure is one of the rules, so **everyone** with four or more years is in it, whatever their evaluation. Finding that the group leaves in years 4 to 6 partly repeats the definition.
-- It hides early leavers. The group shows only 84 people leaving in the first three years, while the company lost 1,639.
-
-So the tables above use all employees, and the evaluation score alone stands in for performance. The original queries are still in the SQL file.
-
-The company-wide tenure figures come from the saved results. Everyone outside the group has three years or less, so the 1,555 leavers outside it are added to the 84 inside it.
-
-## Work accidents
-
-In the broad group, 6.2% of employees who had a work accident left, compared with 22.3% of those who hadn't. Accidents don't line up with higher churn. The data doesn't say why the rate is lower.
+- **Overwork.** Top-rated people who left averaged 257 hours a month on 5.3 projects. Those who stayed averaged 203 hours on 3.8.
+- **Pay.** 29.7% of employees on low salaries left, against 6.6% on high salaries.
+- **Early leavers are a different story.** Of the 1,639 people who left within three years, 1,535 had only two projects, with an average evaluation of 0.51. They look under-used or a poor fit, not passed over.
 
 ## What I would recommend
 
-1. **Talk openly about promotions.** Be honest when openings are limited, and tell people their work is valued. Start in year 3, before the jump in years 4 and 5.
-2. **Reward people in other ways.** Offer more responsibility, special projects or more visibility when there is no promotion to give.
-3. **Invest in careers.** Training and mentoring show people they have a future at the company.
-4. **Plan who comes next.** Spot future leaders early, and give each one a development plan.
-5. **Ask and listen.** Check in with new hires during their first three years, and again before year 4. Use exit interviews to test whether promotions really are the reason.
+1. **Improve communication.** Be open about how limited promotions are, and tell people their work is valued, especially in years 4 and 5.
+2. **Offer other rewards.** Give more responsibility, special projects, visibility, freedom or merit bonuses when there is no promotion to give.
+3. **Invest in careers.** Offer training, mentoring and skill programs. Pair people in years 3 to 5 with leaders who have seven or more.
+4. **Plan who comes next.** Identify future leaders early and give each one a development plan, so they are ready when senior staff retire.
+5. **Ask for feedback and act on it.** Involve employees in decisions, especially in years 4 and 5.
+6. **Watch the workload of the best people.** They are carrying the most projects and the longest hours.
+
+**When to start:** year 3, before morale drops and the peak in years 4 and 5.
+
+## How sure I am
+
+The link between promotions and staying is strong and holds in every group I checked. It is still a pattern, not proof of cause. Only 319 people were promoted, and they may differ in other ways, such as pay. Exit interviews would help confirm it.
+
+## A note on "high performer"
+
+My first definition counted anyone with an above-average evaluation, four or more years of tenure, or five or more projects. That covered 67.8% of the company, and everyone with four or more years whatever their rating. So the findings above use the evaluation score alone, with 0.80 and up as top-rated. The original queries are still in the SQL file.
 
 ## SQL used
 
-`CREATE TABLE ... AS SELECT`, multi-step `CASE WHEN` groups, `AVG`, `COUNT`, `GROUP BY` and filtering with `WHERE`.
+`CREATE TABLE ... AS SELECT`, multi-step `CASE WHEN` groups, `SUM`, `AVG`, `COUNT`, `ROUND`, `GROUP BY` and filtering with `WHERE`.
 
 ## Files
 
-- [`hr_churn_analysis.sql`](hr_churn_analysis.sql): every query, with its saved output and notes. The employee data isn't included.
+- [`hr_churn_analysis.sql`](hr_churn_analysis.sql): every query, with its output and notes. The employee data isn't included.
