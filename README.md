@@ -15,7 +15,7 @@ A SQL analysis of **14,999 employee records** from an HR analytics challenge. Th
 
 The numbers above show who leaves and when. This is what I take from them.
 
-- **People leave when they would expect to move up.** Churn is low in the early years, jumps to 34.8% in year 4 and peaks at 56.6% in year 5. By then, someone has learned the job and is ready for the next one.
+- **People leave when they would expect to move up.** Churn is 16.9% in the first three years, jumps to 34.8% in year 4 and peaks at 56.6% in year 5. By then, someone has learned the job and is ready for the next one.
 - **Strong employees leave almost twice as often as average ones.** 30.3% of top-rated staff left, against 16.1% of those in the middle. They have the most to gain from a promotion, and the best chance of finding one somewhere else.
 - **Those who get past year 6 stay.** Nobody with seven or more years left. My read is that they found their place, through a promotion or a role they were happy to keep.
 - **Early leavers may see it coming.** Almost half of everyone who left did so within three years. If they don't see anyone above them moving up, they have little reason to wait.
