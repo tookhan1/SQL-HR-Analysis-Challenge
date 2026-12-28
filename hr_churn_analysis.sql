@@ -1,5 +1,5 @@
 -- ============================================================================
--- HR Analysis Challenge: What Drives High-Performing Employees to Quit?
+-- HR Churn Analysis: Who Leaves, and When?
 -- ============================================================================
 -- The HR department reached out to understand what drives high-performing
 -- employees to quit, providing an internal dataset of thousands of past
@@ -29,6 +29,10 @@
 --   - Above-average evaluation score (> 0.716)
 --   - Tenure of 4 years or more with the company (time_spend_company >= 4)
 --   - Engaged in 5 or more projects (number_project >= 5)
+--
+-- Limit of this definition: it covers 67.8% of employees, and because tenure
+-- is one of the rules, everyone with 4 or more years is included whatever
+-- their evaluation. Section 5 uses the evaluation score alone.
 
 -- Initial look at the dataset
 SELECT *
@@ -81,8 +85,9 @@ GROUP BY 1, 2;
 -- 0             | 1     | 1920
 -- 1             | 1     | 96
 --
--- Insight: Most employees involved in work accidents stayed at the company,
--- indicating workplace accidents are not a primary driver of churn.
+-- Insight: 6.2% of those who had a work accident left, compared with 22.3% of
+-- those who had not. Accidents do not line up with higher churn. The data does
+-- not say why the rate is lower.
 
 -- ----------------------------------------------------------------------------
 -- 4. Time Spent with Company (Tenure Analysis)
@@ -110,8 +115,10 @@ GROUP BY 1, 2;
 -- 8                  | 0     | 162
 -- 10                 | 0     | 214
 --
--- Insight: Churn spikes sharply in Years 4 and 5, but drops to zero once
--- employees pass the 6-year mark. Retention efforts should begin in Year 3.
+-- Insight: Churn is 34.8% in Year 4, 56.6% in Year 5 and 29.1% in Year 6, and
+-- zero from Year 7. Years 4 and up cover every employee, because tenure of 4+
+-- years puts someone in this group. Years 2 and 3 cover only part of the
+-- company, so they understate early churn (see section 6).
 
 -- Grouped Tenure Tiers (Short: <=3 yrs, Medium: 4-6 yrs, Long: 7+ yrs)
 SELECT
@@ -163,20 +170,31 @@ GROUP BY 1, 2;
 -- Poor Evaluation  | 1     | 589
 --
 -- Insight: More employees left with a Great Evaluation (1,742) than with a
--- Fair (1,240) or Poor (589) evaluation, posing a major talent-drain risk.
+-- Fair (1,240) or Poor (589) evaluation. As a rate, churn is highest at both
+-- ends: 37.6% Poor, 30.3% Great, 16.1% Fair.
 
 -- ----------------------------------------------------------------------------
 -- 6. Key Findings & Recommendations
 -- ----------------------------------------------------------------------------
--- Key Findings:
--- 1. Main Drivers of Churn: Lack of promotional opportunities and mid-tenure
---    stagnation drive attrition. Churn peaks between Years 4 and 5, whereas
---    employees retained past Year 6 stay long-term.
--- 2. High Performers vs. Regular Employees: Both groups leave due to the
---    same underlying structural factors (career stagnation and limited
---    upward mobility).
+-- Churn by tenure for all employees, worked out from the outputs above:
+--   All leavers (section 5):              1,742 + 1,240 + 589 = 3,571 of 14,999
+--   Leavers in the group (section 4):     84 + 1,932          = 2,016
+--   Leavers outside the group:            3,571 - 2,016       = 1,555
+--   Everyone outside the group has 3 years or less, so:
+--   3 years or less:  84 + 1,555 = 1,639 left of 9,687 (16.9%)
+--   4 to 6 years:                  1,932 left of 4,748 (40.7%)
+--   7 years or more:                   0 left of   564 (0.0%)
 --
--- Actionable Recommendations:
--- 1. Improve Communication: Be transparent about promotion timelines while
---    recognizing contributions, particularly in Years 4 and 5.
--- 2. Alternative Rewards: Offer non-promotion incentives such as high
+-- Key Findings:
+-- 1. 45.9% of everyone who left did so within three years. The other 54.1%
+--    left in Years 4 to 6, where the churn rate is highest.
+-- 2. Top-rated and lowest-rated employees both leave more often than those in
+--    the middle.
+-- 3. These queries show who leaves and when, not why. None of them test pay,
+--    promotions, hours or satisfaction.
+--
+-- Recommendations:
+-- 1. Check in during the first three years, and again before Year 4.
+-- 2. Look at top-rated leavers separately. They are 48.8% of everyone who left.
+-- 3. Test pay, promotion history, hours and satisfaction, and compare them with
+--    exit interviews, before choosing a retention program.

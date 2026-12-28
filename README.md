@@ -1,94 +1,40 @@
-# HR Churn Analysis: What Drives High-Performing Employees to Quit?
+# HR Churn Analysis: Who Leaves, and When?
 
-An exploratory SQL and data storytelling project analyzing **14,999 historical employee records** to uncover the primary drivers of employee attrition, compare high-performer churn against the broader workforce, and deliver actionable retention recommendations.
+A SQL analysis of **14,999 employee records** from an HR analytics challenge. The question from HR was: *what drives high-performing employees to quit?*
 
----
+## What the data shows
 
-## Business Questions
-1. **What are the main drivers of employee churn?**
-2. **Do high-performing employees leave for different reasons than the broader workforce?**
-3. **What targeted interventions can leadership implement to reduce high-performer attrition?**
+- **3,571 employees left, or 23.8%.**
+- **Nearly half of them (45.9%) left within their first three years.** The other 54.1% left in years 4 to 6.
+- **The risk is highest in years 4 to 6.** 40.7% of the employees in that band left, compared with 16.9% of those with three years or less. Nobody with seven or more years left.
+- **People at both ends of the evaluation scale leave most.** 30.3% of top-rated employees and 37.6% of the lowest-rated left, compared with 16.1% of those in the middle.
 
----
+These queries show **who** leaves and **when**. They don't show **why**. None of them test pay, promotions, working hours or job satisfaction.
 
-## Defining "High Performers"
+## Churn by tenure, all employees
 
-Using the dataset's baseline average evaluation score (`0.716`), employees were segmented into **High Performers** (`10,167` employees, `67.8%` of the dataset) if they met at least one of the following KPI criteria:
-* **Above-Average Evaluation:** `last_evaluation > 0.716`
-* **Established Tenure:** `time_spend_company >= 4` years
-* **High Workload / Engagement:** `number_project >= 5` projects
+| Tenure | Employees | Left | Churn rate | Share of everyone who left |
+| :--- | ---: | ---: | ---: | ---: |
+| 3 years or less | 9,687 | 1,639 | 16.9% | 45.9% |
+| 4 to 6 years | 4,748 | 1,932 | **40.7%** | 54.1% |
+| 7 years or more | 564 | 0 | 0.0% | 0.0% |
 
-```sql
--- Calculate baseline average evaluation score
-SELECT AVG(last_evaluation) AS avg_evaluation
-FROM hrdata;
--- Result: 0.7161
+Within the middle band, churn was 34.8% in year 4, **56.6% in year 5** and 29.1% in year 6.
 
--- Segment workforce into High vs. Low Performers in a master table
-CREATE TABLE masterhrdata AS
-SELECT *,
-    CASE
-        WHEN last_evaluation > 0.716
-          OR time_spend_company >= 4
-          OR number_project >= 5 THEN 'High Performer'
-        ELSE 'Low Performer'
-    END AS Performer
-FROM hrdata;
-```
+## Churn by evaluation score, all employees
 
----
+| Evaluation | Employees | Left | Churn rate | Share of everyone who left |
+| :--- | ---: | ---: | ---: | ---: |
+| Great (0.80 and up) | 5,740 | 1,742 | 30.3% | 48.8% |
+| Fair (0.50 to 0.79) | 7,691 | 1,240 | 16.1% | 34.7% |
+| Poor (under 0.50) | 1,568 | 589 | **37.6%** | 16.5% |
 
-## SQL Analysis & Key Results
-
-### 1. Workplace Accidents vs. High-Performer Churn
-```sql
-SELECT work_accident, churn, COUNT(*) AS employee_count
-FROM masterhrdata
-WHERE Performer = 'High Performer'
-GROUP BY 1, 2;
-```
-
-| Work Accident | Retained (`0`) | Churned (`1`) | Total High Performers | Churn Rate |
-| :--- | :---: | :---: | :---: | :---: |
-| **No (`0`)** | 6,703 | 1,920 | 8,623 | **22.3%** |
-| **Yes (`1`)** | 1,448 | 96 | 1,544 | **6.2%** |
-
-* **Insight:** Workplace accidents do not drive attrition—high performers involved in an accident actually churned at a significantly lower rate (`6.2%`) than those without (`22.3%`), indicating strong post-incident support.
-
----
-
-### 2. Company Tenure & The "Year 4–5 Cliff"
 ```sql
 SELECT
     CASE
-        WHEN time_spend_company >= 7 THEN 'Long Duration (7+ yrs)'
-        WHEN time_spend_company >= 4 THEN 'Medium Duration (4-6 yrs)'
-        ELSE 'Short Duration (<= 3 yrs)'
-    END AS Duration,
-    churn,
-    COUNT(*) AS employee_count
-FROM masterhrdata
-WHERE Performer = 'High Performer'
-GROUP BY 1, 2;
-```
-
-| Tenure Tier | Retained (`0`) | Churned (`1`) | Total High Performers | Churn Rate |
-| :--- | :---: | :---: | :---: | :---: |
-| **Short Duration (`2–3 yrs`)** | 4,771 | 84 | 4,855 | **1.7%** |
-| **Medium Duration (`4–6 yrs`)** | 2,816 | 1,932 | 4,748 | **40.7%** |
-| **Long Duration (`7–10 yrs`)** | 564 | 0 | 564 | **0.0%** |
-
-* **Year-by-Year Breakdown:** High-performer churn is minimal in **Year 2 (`2.0%`)** and **Year 3 (`1.6%`)**, spikes sharply in **Year 4 (`34.8%`)**, peaks in **Year 5 (`56.6%` — 833 left vs. 640 stayed)**, and remains elevated in **Year 6 (`29.1%`)**. Once employees pass Year 6, retention reaches **100%**.
-
----
-
-### 3. Performance Evaluation Scores vs. Churn (All Employees)
-```sql
-SELECT
-    CASE
-        WHEN last_evaluation >= 0.8 THEN 'Great Evaluation (0.80+)'
-        WHEN last_evaluation >= 0.5 THEN 'Fair Evaluation (0.50-0.79)'
-        ELSE 'Poor Evaluation (< 0.50)'
+        WHEN last_evaluation >= 0.8 THEN 'Great Evaluation'
+        WHEN last_evaluation >= 0.5 THEN 'Fair Evaluation'
+        ELSE 'Poor Evaluation'
     END AS Evaluation,
     churn,
     COUNT(*) AS employee_count
@@ -96,30 +42,34 @@ FROM masterhrdata
 GROUP BY 1, 2;
 ```
 
-| Evaluation Tier | Retained (`0`) | Churned (`1`) | Total Employees | Churn Rate | Share of All Churn |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Great (`0.80+`)** | 3,998 | 1,742 | 5,740 | **30.3%** | **48.8%** |
-| **Fair (`0.50–0.79`)** | 6,451 | 1,240 | 7,691 | **16.1%** | **34.7%** |
-| **Poor (`< 0.50`)** | 979 | 589 | 1,568 | **37.6%** | **16.5%** |
+## Why "high performer" needs care
 
-* **Insight:** Nearly half (**48.8%**) of all employees leaving the company hold top evaluation scores (`0.80+`), representing a **30.3% attrition rate** among top talent—a critical loss of institutional knowledge and output quality.
+The first definition put an employee in the high performer group if they met **any one** of three rules: an evaluation above the 0.716 average, four or more years of tenure, or five or more projects.
 
----
+That group is too broad to answer the question:
 
-## Key Conclusions & Retention Recommendations
+- It holds 10,167 people, or 67.8% of the company.
+- Tenure is one of the rules, so **everyone** with four or more years is in it, whatever their evaluation. Finding that the group leaves in years 4 to 6 partly repeats the definition.
+- It hides early leavers. The group shows only 84 people leaving in the first three years, while the company lost 1,639.
 
-### Core Findings
-* **The Mid-Tenure Bottleneck:** Both high-performing and regular employees churn due to the same structural pressures—most notably career stagnation and lack of upward mobility after 3+ years without promotion.
-* **Retention Window:** Because **95.8% of all high-performer departures (`1,932` of `2,016`)** occur between Years 4 and 6, leadership must intervene proactively during **Year 3** before disengagement sets in.
+So the tables above use all employees, and the evaluation score alone stands in for performance. The original queries are still in the SQL file.
 
-### Actionable Recommendations
-1. **Launch Year-3 Stay Interviews & Transparent Career Pathing:** Proactively engage high-performing staff during their 3rd year to clarify promotion timelines and address role stagnation before the Year 4–5 attrition spike.
-2. **Introduce Non-Promotion Rewards:** Where management headcount is capped, retain top contributors through merit bonuses, high-visibility stretch projects, and expanded autonomy.
-3. **Structured Mentorship & Leadership Tracks:** Pair mid-tenure high performers (`3–5 years`) with senior leaders (`7+ years`) and build individualized succession plans to create clear internal advancement pathways.
+The company-wide tenure figures come from the saved results. Everyone outside the group has three years or less, so the 1,555 leavers outside it are added to the 84 inside it.
 
----
+## Work accidents
 
-## SQL Techniques Demonstrated
-* **Table Creation & Segmentation:** `CREATE TABLE ... AS SELECT` to materialize analytical flags (`masterhrdata`)
-* **Conditional Logic:** Multi-tier `CASE WHEN` bucketing for performance, tenure, and evaluation tiers
-* **Aggregations & Filtering:** `AVG()`, `COUNT()`, `GROUP BY`, column aliases (`AS`), and multi-condition `WHERE` filtering
+In the broad group, 6.2% of employees who had a work accident left, compared with 22.3% of those who hadn't. Accidents don't line up with higher churn. The data doesn't say why the rate is lower.
+
+## What I would recommend
+
+1. **Look at two moments, not one.** Check in with new hires during their first three years, and again before year 4, when the rate more than doubles.
+2. **Treat top-rated leavers as their own problem.** Nearly half of everyone who left had a great evaluation.
+3. **Find the cause before choosing a fix.** Test pay, promotion history, hours and satisfaction, and compare them with exit interviews, before spending on raises or career programs.
+
+## SQL used
+
+`CREATE TABLE ... AS SELECT`, multi-step `CASE WHEN` groups, `AVG`, `COUNT`, `GROUP BY` and filtering with `WHERE`.
+
+## Files
+
+- [`hr_churn_analysis.sql`](hr_churn_analysis.sql): every query, with its saved output and notes. The employee data isn't included.
